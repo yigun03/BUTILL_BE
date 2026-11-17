@@ -17,6 +17,7 @@ from app.routers.scenarios import router as scenarios_router
 from app.routers.ingredient_prices import router as ingredient_prices_router
 from app.routers.support_programs import router as support_programs_router
 from app.routers.store_settings import router as store_settings_router
+from app.routers.monthly_records import router as monthly_records_router
 
 
 @asynccontextmanager
@@ -49,6 +50,7 @@ app.add_middleware(
 
 app.include_router(stores_router, prefix="/api/v1/stores", tags=["매장·경영정보 저장"])
 app.include_router(store_settings_router, prefix="/api/v1/stores", tags=["매장 설정·원재료 단가·알림"])
+app.include_router(monthly_records_router, prefix="/api/v1/stores", tags=["월별 실적"])
 app.include_router(analyses_router, prefix="/api/v1/analyses", tags=["분석 미리보기"])
 app.include_router(scenarios_router, prefix="/api/v1/scenarios", tags=["시나리오 비교"])
 app.include_router(ingredient_prices_router, prefix="/api/v1/ingredient-prices", tags=["원재료 가격"])
