@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.dependencies.auth import get_repository
 from app.errors import DomainError
 from app.main import app
 from app.schemas.monthly_records import MonthlyRecordsSave
@@ -84,6 +85,16 @@ class MonthlyRecordsTest(unittest.TestCase):
         self.assertEqual(set(paths["/api/v1/stores/{store_id}/monthly-records"]), {"get", "put"})
         with patch.dict(os.environ, {"BUTILL_ANALYSIS_ONLY": "1"}), TestClient(app) as http:
             self.assertEqual(http.get(f"/api/v1/stores/{STORE}/monthly-records").status_code, 401)
+
+    def test_future_month_is_422(self) -> None:
+        # 앞으로의 달은 입력 오류(422)로 돌려준다. 매핑이 없으면 503(서버 오류)이 된다
+        app.dependency_overrides[get_repository] = lambda: FakeRepo()
+        self.addCleanup(app.dependency_overrides.clear)
+        with patch.dict(os.environ, {"BUTILL_ANALYSIS_ONLY": "1"}), TestClient(app) as http:
+            res = http.put(f"/api/v1/stores/{STORE}/monthly-records",
+                           json={"records": [{"month": "2099-01-01", "sales": 1}]})
+        self.assertEqual(res.status_code, 422)
+        self.assertEqual(res.json()["code"], "FUTURE_MONTH")
 
 
 if __name__ == "__main__":
