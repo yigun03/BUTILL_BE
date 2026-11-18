@@ -18,3 +18,6 @@ work/
 supabase/.temp/
 
 *.log
+
+# 외부 API 키가 들어 있는 로컬 정리 파일 (키는 .env에만 둔다)
+api.json
